@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ular Tangga Kaidah Pencacahan</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:linear-gradient(135deg,#6c5ce7,#00b4d8 55%,#fdcb6e);min-height:100vh;color:#2d3436}
+.scr{display:none;padding:14px;max-width:900px;margin:auto}.scr.on{display:block}
+h1{color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.2);font-size:clamp(28px,7vw,52px);margin:.3em 0}
+.btn{border:0;border-radius:14px;padding:12px 22px;font-size:17px;font-weight:700;color:#fff;background:#ff7675;box-shadow:0 5px 0 #d63031;cursor:pointer;margin:6px}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #d63031}.btn.g{background:#00b894;box-shadow:0 5px 0 #007d63}.btn.b{background:#0984e3;box-shadow:0 5px 0 #065ba3}.btn.y{background:#fdcb6e;color:#2d3436;box-shadow:0 5px 0 #c9942a}
+#home{text-align:center;padding-top:8vh}#home p{color:#fff;font-size:18px}
+.card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.top{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;align-items:stretch}
+.pl{flex:1;min-width:130px;border-radius:14px;padding:8px 12px;background:#fff;border:4px solid transparent;font-weight:700}
+.pl.act{border-color:#fdcb6e;transform:scale(1.04)}.dot{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-3px;margin-right:6px}
+#boardwrap{position:relative;width:min(100%,600px);aspect-ratio:6/5;margin:10px auto;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.25);border:6px solid #fff}
+#board{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(5,1fr);width:100%;height:100%}
+.c{display:flex;flex-direction:column;align-items:flex-start;padding:3px 5px;font-weight:800;font-size:clamp(11px,3vw,18px);position:relative}
+.c small{position:absolute;right:4px;bottom:2px;font-size:clamp(10px,2.6vw,16px);opacity:.55}
+#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pawn{position:absolute;width:clamp(18px,5vw,30px);height:clamp(18px,5vw,30px);border-radius:50% 50% 45% 45%;border:3px solid #fff;box-shadow:0 3px 6px rgba(0,0,0,.4);transition:left .28s,top .28s;z-index:3}
+.ctl{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+#die{width:84px;height:84px;background:#fff;border-radius:18px;box-shadow:0 6px 0 #b2bec3;font-size:56px;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;border:0}
+#die.roll{animation:sp .25s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+#msg{background:#fff;border-radius:12px;padding:10px 14px;font-weight:600;flex:1;min-width:200px}
+.modal{position:fixed;inset:0;background:rgba(20,20,50,.65);display:none;align-items:center;justify-content:center;padding:12px;z-index:10}.modal.on{display:flex}
+.box{background:#fff;border-radius:20px;padding:18px;max-width:640px;width:100%;max-height:90vh;overflow:auto}
+.opt{display:block;width:100%;text-align:left;margin:7px 0;padding:11px;border-radius:12px;border:3px solid #dfe6e9;background:#f8f9fa;font-size:16px;cursor:pointer}
+.opt:hover{border-color:#74b9ff}.opt.ok{background:#55efc4;border-color:#00b894}.opt.no{background:#fab1a0;border-color:#d63031}
+.f{background:#ffeaa7;border-radius:10px;padding:8px 12px;margin:6px 0;font-family:Consolas,monospace;font-weight:700}
+.ex{background:#dff9fb;border-left:5px solid #0984e3;padding:8px 12px;border-radius:8px;margin:6px 0}
+h2,h3{margin:.4em 0;color:#6c5ce7}
+</style></head><body>
+
+<div id="home" class="scr on">
+<h1>🐍 Ular Tangga 🪜<br>Kaidah Pencacahan</h1>
+<p>Game edukasi Matematika SMA Kelas XII • 2 Pemain</p>
+<button class="btn g" onclick="startGame()">▶ Mulai Permainan</button><br>
+<button class="btn b" onclick="openM('mat')">📚 Materi Pembelajaran</button>
+<button class="btn y" onclick="openM('how')">❓ Petunjuk Permainan</button>
+</div>
+
+<div id="game" class="scr">
+<div class="top"><div class="pl" id="p0"><span class="dot" style="background:#e84393"></span>Pemain 1<br>Skor: <span id="s0">0</span> • Kotak: <span id="k0">1</span></div>
+<div class="pl" id="p1"><span class="dot" style="background:#0984e3"></span>Pemain 2<br>Skor: <span id="s1">0</span> • Kotak: <span id="k1">1</span></div></div>
+<div id="boardwrap"><div id="board"></div><svg id="ov" viewBox="0 0 600 500"></svg></div>
+<div class="ctl"><button id="die" onclick="roll()" aria-label="Lempar dadu">🎲</button>
+<div id="msg"></div></div>
+<div style="text-align:center"><button class="btn b" onclick="openM('mat')">📚 Materi</button><button class="btn y" onclick="openM('how')">❓ Petunjuk</button><button class="btn" onclick="restart()">🔄 Main Ulang</button><button class="btn g" onclick="home()">🏠 Beranda</button></div>
+</div>
+
+<div class="modal" id="mm"><div class="box"><div id="mc"></div><div style="text-align:center"><button class="btn" onclick="closeM()">Tutup</button></div></div></div>
+<div class="modal" id="qm"><div class="box"><h3 id="qt"></h3><div id="qb"></div><div id="qx" class="ex" style="display:none"></div><div style="text-align:center"><button class="btn g" id="qn" style="display:none">Lanjut ▶</button></div></div></div>
+<div class="modal" id="wm"><div class="box" style="text-align:center"><h1 style="color:#6c5ce7">🏆 Selamat!</h1><h2 id="wt"></h2><p id="ws"></p><button class="btn g" onclick="restart()">🔄 Main Ulang</button><button class="btn b" onclick="home()">🏠 Beranda</button></div></div>
+
+<script>
+const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const LD={4:14,9:21,17:27},SN={16:6,24:12,29:19},QS=[2,5,8,11,14,17,20,23,26,29],COL=['#e84393','#0984e3'];
+const MAT=[
+["Pengertian Kaidah Pencacahan","Kaidah pencacahan adalah cara menghitung banyaknya kemungkinan suatu kejadian tanpa harus mendaftar semua kemungkinannya satu per satu. Terdiri dari aturan penjumlahan, aturan perkalian, permutasi, dan kombinasi.","",""],
+["Aturan Penjumlahan","Jika kejadian A dapat terjadi dalam m cara dan kejadian B dalam n cara, dan keduanya tidak dapat terjadi bersamaan, maka banyak cara A atau B adalah m + n.","m + n","Ada 4 menu nasi dan 3 menu mie. Memilih satu menu: 4 + 3 = 7 cara."],
+["Aturan Perkalian","Jika tahap pertama dapat dilakukan dalam m cara dan tahap kedua dalam n cara, maka banyak cara melakukan kedua tahap secara berurutan adalah m × n.","m × n","3 baju dan 4 celana. Pasangan baju-celana: 3 × 4 = 12 cara."],
+["Faktorial","Faktorial n (n!) adalah hasil kali bilangan bulat positif dari 1 sampai n. Didefinisikan 0! = 1.","n! = n × (n−1) × … × 2 × 1","6! / 4! = 6 × 5 = 30."],
+["Permutasi","Permutasi adalah susunan unsur-unsur yang berbeda dengan memperhatikan urutan (AB ≠ BA).","P(n,r) = n! / (n−r)!","Memilih ketua dan sekretaris dari 5 orang: P(5,2) = 5!/3! = 5 × 4 = 20 cara."],
+["Kombinasi","Kombinasi adalah pemilihan unsur tanpa memperhatikan urutan (AB = BA).","C(n,r) = n! / (r! (n−r)!)","Memilih 2 wakil dari 5 siswa: C(5,2) = 5!/(2!·3!) = 10 cara."]];
+const QZ=[
+["Sebuah toko menjual 5 jenis es krim dan 4 jenis kue. Berapa cara memilih satu jenis makanan?",["20","9","10","1"],1,"Aturan penjumlahan: 5 + 4 = 9."],
+["Ada 3 baju dan 4 celana. Berapa banyak pasangan baju dan celana berbeda?",["7","10","12","24"],2,"Aturan perkalian: 3 × 4 = 12."],
+["Nilai dari 5! adalah ...",["25","60","120","720"],2,"5! = 5×4×3×2×1 = 120."],
+["Nilai dari 7!/5! adalah ...",["14","42","2","35"],1,"7!/5! = 7 × 6 = 42."],
+["Nilai P(6,2) adalah ...",["15","12","36","30"],3,"P(6,2) = 6!/4! = 6 × 5 = 30."],
+["Nilai C(5,2) adalah ...",["10","20","5","25"],0,"C(5,2) = 5!/(2!·3!) = 10."],
+["Banyak susunan huruf berbeda dari kata MATH (4 huruf berbeda) adalah ...",["12","16","24","8"],2,"Permutasi 4 unsur: 4! = 24."],
+["Dari 8 siswa akan dipilih 3 siswa untuk lomba (tanpa jabatan). Banyak cara memilih adalah ...",["56","336","24","112"],0,"Kombinasi: C(8,3) = 8·7·6/(3·2·1) = 56."],
+["Dari 5 orang dipilih ketua dan sekretaris. Banyak susunan pengurus adalah ...",["10","20","25","120"],1,"Urutan penting: P(5,2) = 5 × 4 = 20."],
+["Dari angka 1,2,3,4,5 dibuat bilangan 3 angka berbeda. Banyaknya bilangan adalah ...",["125","10","60","15"],2,"Perkalian: 5 × 4 × 3 = 60."],
+["Ada 10 orang saling berjabat tangan satu kali dengan tiap orang lainnya. Banyak jabat tangan adalah ...",["90","45","100","20"],1,"Urutan tidak penting: C(10,2) = 45."],
+["Dari 6 siswa akan dibentuk tim beranggotakan 3 orang. Banyak tim yang mungkin adalah ...",["20","120","18","60"],0,"C(6,3) = 6!/(3!·3!) = 20."]];
+const HOW="<h2>❓ Petunjuk Permainan</h2><ol><li>Dua pemain bergiliran. Klik dadu 🎲 untuk melempar.</li><li>Pion maju sesuai angka dadu (harus tepat 30 untuk menang; jika lebih, pion diam).</li><li>🪜 Berhenti di kaki tangga: naik. 🐍 Berhenti di kepala ular: turun.</li><li>Kotak bertanda <b>?</b> memunculkan soal. Jawaban <b>benar</b>: +10 poin dan giliran bonus. <b>Salah</b>: tidak ada bonus, giliran berpindah.</li><li>Naik tangga +5 poin. Pemain pertama sampai kotak <b>30</b> menang!</li></ol>";
+let pos,score,cur,busy,deck=[],ac=null;
+function sfx(f,d){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.value=.06;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function xy(n){const r=Math.floor((n-1)/6),c=r%2?5-(n-1)%6:(n-1)%6;return[(c+.5)/6,(4-r+.5)/5]}
+function build(){const b=$('board');b.innerHTML='';for(let r=4;r>=0;r--)for(let c=0;c<6;c++){const n=r*6+(r%2?6-c:c+1),d=document.createElement('div');d.className='c';d.style.background=n==30?'#fdcb6e':(r+c)%2?'#ffeaa7':'#81ecec';d.innerHTML=n+(QS.includes(n)?'<small>?</small>':'')+(n==30?'<small>🏁</small>':'');b.appendChild(d)}
+let s='';for(const a in LD){const[x1,y1]=xy(+a),[x2,y2]=xy(LD[a]);const X1=x1*600,Y1=y1*500,X2=x2*600,Y2=y2*500,dx=(Y2-Y1),dy=-(X2-X1),L=Math.hypot(dx,dy),ox=dx/L*7,oy=dy/L*7;
+s+=`<g stroke="#6d4c41" stroke-width="5" stroke-linecap="round"><line x1="${X1-ox}" y1="${Y1-oy}" x2="${X2-ox}" y2="${Y2-oy}"/><line x1="${X1+ox}" y1="${Y1+oy}" x2="${X2+ox}" y2="${Y2+oy}"/>`;for(let i=1;i<6;i++){const t=i/6,mx=X1+(X2-X1)*t,my=Y1+(Y2-Y1)*t;s+=`<line stroke-width="3" x1="${mx-ox}" y1="${my-oy}" x2="${mx+ox}" y2="${my+oy}"/>`}s+='</g>'}
+for(const a in SN){const[x1,y1]=xy(+a),[x2,y2]=xy(SN[a]);const X1=x1*600,Y1=y1*500,X2=x2*600,Y2=y2*500,mx=(X1+X2)/2+35,my=(Y1+Y2)/2-25,mx2=(X1+X2)/2-35,my2=(Y1+Y2)/2+25;
+s+=`<path d="M${X1} ${Y1} C${mx} ${my},${mx2} ${my2},${X2} ${Y2}" fill="none" stroke="#d63031" stroke-width="10" stroke-linecap="round" opacity=".9"/><path d="M${X1} ${Y1} C${mx} ${my},${mx2} ${my2},${X2} ${Y2}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 8"/><circle cx="${X1}" cy="${Y1}" r="11" fill="#d63031"/><circle cx="${X1-4}" cy="${Y1-3}" r="3" fill="#fff"/><circle cx="${X1+4}" cy="${Y1-3}" r="3" fill="#fff"/>`}
+$('ov').innerHTML=s;[0,1].forEach(i=>{const p=document.createElement('div');p.className='pawn';p.id='pw'+i;p.style.background=COL[i];$('boardwrap').appendChild(p)})}
+function place(i){const[x,y]=xy(pos[i]),p=$('pw'+i);p.style.left=x*100+'%';p.style.top=y*100+'%';p.style.transform=`translate(-50%,-50%) translate(${i?9:-9}px,${i?5:-5}px)`;$('k'+i).textContent=pos[i]}
+function ui(){[0,1].forEach(i=>{$('s'+i).textContent=score[i];$('p'+i).classList.toggle('act',i==cur);place(i)})}
+function say(t){$('msg').innerHTML=t}
+function show(id){document.querySelectorAll('.scr').forEach(e=>e.classList.remove('on'));$(id).classList.add('on')}
+function startGame(){show('game');build();restart()}
+function restart(){$('wm').classList.remove('on');if(!$('board').children.length||!$('pw0'))build();pos=[1,1];score=[0,0];cur=0;busy=false;show('game');ui();$('die').textContent='🎲';say('Giliran <b>Pemain 1</b>. Klik dadu untuk melempar!')}
+function home(){$('wm').classList.remove('on');show('home')}
+function openM(k){$('mc').innerHTML=k=='how'?HOW:'<h2>📚 Materi Kaidah Pencacahan</h2>'+MAT.map(m=>`<h3>${m[0]}</h3><p>${m[1]}</p>${m[2]?`<div class="f">${m[2]}</div>`:''}${m[3]?`<div class="ex"><b>Contoh & pembahasan:</b> ${m[3]}</div>`:''}`).join('');$('mm').classList.add('on')}
+function closeM(){$('mm').classList.remove('on')}
+async function roll(){if(busy)return;busy=true;const die=$('die'),F='⚀⚁⚂⚃⚄⚅';die.classList.add('roll');
+for(let i=0;i<8;i++){die.textContent=F[Math.floor(Math.random()*6)];sfx(300+Math.random()*400,.07);await sleep(90)}
+const d=Math.floor(Math.random()*6)+1;die.classList.remove('roll');die.textContent=F[d-1];sfx(700,.2);
+const n=cur+1;say(`Pemain ${n} mendapat angka <b>${d}</b>.`);await sleep(500);
+if(pos[cur]+d>30){say(`Pemain ${n}: angka ${d} melebihi kotak 30, pion diam.`);await sleep(900);return next()}
+for(let i=0;i<d;i++){pos[cur]++;place(cur);sfx(500,.06);await sleep(300)}
+let p=pos[cur];
+if(p==30)return win();
+if(LD[p]){say(`🪜 Tangga! Pemain ${n} naik ke kotak ${LD[p]} (+5).`);score[cur]+=5;await sleep(500);pos[cur]=LD[p];sfx(880,.3)}
+else if(SN[p]){say(`🐍 Ular! Pemain ${n} turun ke kotak ${SN[p]}.`);await sleep(500);pos[cur]=SN[p];sfx(150,.4)}
+ui();await sleep(600);p=pos[cur];
+if(QS.includes(p)){const ok=await ask(n);if(ok){score[cur]+=10;ui();say(`✅ Benar! Pemain ${n} mendapat giliran bonus (+10).`);busy=false;await sleep(300);return}
+say(`❌ Salah. Giliran bonus hangus.`);await sleep(900)}
+next()}
+function next(){cur=1-cur;ui();say(`Giliran <b>Pemain ${cur+1}</b>. Klik dadu!`);busy=false}
+function ask(n){if(!deck.length)deck=QZ.map((_,i)=>i).sort(()=>Math.random()-.5);const q=QZ[deck.pop()];
+$('qt').textContent=`Soal untuk Pemain ${n}`;$('qb').innerHTML=`<p style="font-size:18px;font-weight:600">${q[0]}</p>`;$('qx').style.display='none';$('qn').style.display='none';
+return new Promise(res=>{q[1].forEach((t,i)=>{const b=document.createElement('button');b.className='opt';b.textContent='ABCD'[i]+'. '+t;b.onclick=()=>{const bs=$('qb').querySelectorAll('.opt');bs.forEach((x,j)=>{x.disabled=true;if(j==q[2])x.classList.add('ok')});const ok=i==q[2];if(!ok)b.classList.add('no');sfx(ok?900:200,.3);$('qx').style.display='block';$('qx').innerHTML=(ok?'✅ <b>Benar!</b> ':'❌ <b>Salah.</b> ')+'Pembahasan: '+q[3];$('qn').style.display='inline-block';$('qn').onclick=()=>{$('qm').classList.remove('on');res(ok)}};$('qb').appendChild(b)});$('qm').classList.add('on')})}
+function win(){score[cur]+=20;ui();sfx(1000,.5);$('wt').textContent=`🎉 Pemain ${cur+1} Menang!`;$('ws').textContent=`Skor Pemain 1: ${score[0]} • Skor Pemain 2: ${score[1]}`;$('wm').classList.add('on')}
+</script></body></html>
